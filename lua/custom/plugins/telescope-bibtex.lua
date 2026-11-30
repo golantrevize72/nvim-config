@@ -31,7 +31,7 @@ return {
       }
 
       require('telescope').load_extension 'bibtex'
-      vim.keymap.set('n', '<leader>sz', '<cmd>Telescope bibtex<cr>', { desc = 'Buscar citas en Zotero' })
+      vim.keymap.set('n', '<leader>kz', '<cmd>Telescope bibtex<cr>', { desc = 'Buscar citas en Zotero' })
     end,
   },
 }

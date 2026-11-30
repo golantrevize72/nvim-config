@@ -231,9 +231,9 @@ vim.keymap.set({ 'n', 'v' }, 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true })
 vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { desc = 'Go to definition' })
 
 -- Keybindings for ZK
-vim.keymap.set('n', '<leader>kN', '<cmd>ZkNotes<CR>', { desc = 'ZK new note from list' })
+vim.keymap.set('n', '<leader>kn', '<cmd>ZkNotes { sort = { "modified-" }}<CR>', { desc = 'ZK notes list' })
 vim.keymap.set('v', '<leader>kt', '<cmd>ZkNewFromTitleSelection<CR>', { desc = 'ZK new note with title from selection' })
-vim.keymap.set('n', '<leader>kj', '<cmd>ZkGrep<CR>', { desc = 'Live grep in ZK directory' })
+vim.keymap.set('n', '<leader>kg', '<cmd>ZkGrep<CR>', { desc = 'Live grep in ZK directory' })
 
 -- Moving lines up and down
 vim.keymap.set('n', '§', ':m .-2<CR>==', { silent = true })
@@ -431,6 +431,7 @@ require('lazy').setup({
         { '<leader>s', group = '[S]earch' },
         { '<leader>t', group = '[T]oggle' },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
+        { '<leader>k', group = 'Z[K]', icon = { icon = '󰭷', color = 'orange' } },
       },
     },
   },
@@ -941,12 +942,12 @@ require('lazy').setup({
       sources = {
         default = { 'lsp', 'path', 'snippets', 'lazydev' },
         per_filetype = {
-          markdown = { 'dictionary', 'lsp', 'buffer' },
+          markdown = { 'lsp', 'buffer' },
         },
         providers = {
           lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
           buffer = {
-            min_keyword_length = 4,
+            min_keyword_length = 3,
             score_offset = 75,
             opts = {
               get_bufnrs = function()
@@ -961,7 +962,7 @@ require('lazy').setup({
           -- and you only get suggestions from one of them. In this way, with all dictionary
           -- files within a single list, it works fine.
           dictionary = {
-            min_keyword_length = 3,
+            min_keyword_length = 4,
             module = 'blink-cmp-dictionary',
             name = 'Dict',
             enabled = function()
@@ -988,7 +989,7 @@ require('lazy').setup({
       -- the rust implementation via `'prefer_rust_with_warning'`
       --
       -- See :h blink-cmp-config-fuzzy for more information
-      fuzzy = { implementation = 'prefer_rust_with_warning' },
+      fuzzy = { implementation = 'prefer_rust_with_warning', sorts = { 'exact', 'score', 'sort_text' } },
 
       -- Shows a signature help window while you type arguments for a function
       signature = { enabled = true },
