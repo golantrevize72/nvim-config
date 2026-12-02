@@ -942,7 +942,7 @@ require('lazy').setup({
       sources = {
         default = { 'lsp', 'path', 'snippets', 'lazydev' },
         per_filetype = {
-          markdown = { 'lsp', 'buffer' },
+          markdown = { 'lsp', 'buffer', 'dictionary' },
         },
         providers = {
           lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
@@ -956,17 +956,51 @@ require('lazy').setup({
                 end, vim.api.nvim_list_bufs())
               end,
             },
+            transform_items = function(ctx, items)
+              -- Filtra los elementos para conservar solo aquellos donde la etiqueta
+              -- comience exactamente con lo que el usuario ha escrito (prefijo estricto)
+              local keyword = ctx.get_keyword()
+              if keyword == '' then
+                return items
+              end
+
+              local filtered = {}
+              for _, item in ipairs(items) do
+                -- Comprueba si el label comienza exactamente con el texto introducido
+                if vim.startswith(item.label, keyword) then
+                  table.insert(filtered, item)
+                end
+              end
+              return filtered
+            end,
           },
           -- Although I tried to split the 3 source files into 3 different dictionaries,
           -- this is something that, apparently doesn't work. It's like one is overlapping the other
           -- and you only get suggestions from one of them. In this way, with all dictionary
           -- files within a single list, it works fine.
           dictionary = {
-            min_keyword_length = 4,
+            min_keyword_length = 5,
             module = 'blink-cmp-dictionary',
             name = 'Dict',
             enabled = function()
               return not require('utils.markdown').is_in_yaml_header()
+            end,
+            transform_items = function(ctx, items)
+              -- Filtra los elementos para conservar solo aquellos donde la etiqueta
+              -- comience exactamente con lo que el usuario ha escrito (prefijo estricto)
+              local keyword = ctx.get_keyword()
+              if keyword == '' then
+                return items
+              end
+
+              local filtered = {}
+              for _, item in ipairs(items) do
+                -- Comprueba si el label comienza exactamente con el texto introducido
+                if vim.startswith(item.label, keyword) then
+                  table.insert(filtered, item)
+                end
+              end
+              return filtered
             end,
             score_offset = 0,
             opts = {
@@ -989,7 +1023,7 @@ require('lazy').setup({
       -- the rust implementation via `'prefer_rust_with_warning'`
       --
       -- See :h blink-cmp-config-fuzzy for more information
-      fuzzy = { implementation = 'prefer_rust_with_warning', sorts = { 'exact' } }, -- 'score', 'sort_text' } },
+      fuzzy = { implementation = 'prefer_rust_with_warning', sorts = { 'exact', 'score', 'sort_text' } },
 
       -- Shows a signature help window while you type arguments for a function
       signature = { enabled = true },
