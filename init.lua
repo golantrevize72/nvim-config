@@ -232,7 +232,9 @@ vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { desc = 'Go to definition' })
 
 -- Keybindings for ZK
 vim.keymap.set('n', '<leader>kn', '<cmd>ZkNotes { sort = { "modified-" }}<CR>', { desc = 'ZK notes list' })
-vim.keymap.set('v', '<leader>kt', '<cmd>ZkNewFromTitleSelection<CR>', { desc = 'ZK new note with title from selection' })
+vim.keymap.set('n', '<leader>kt', '<cmd>ZkTags<CR>', { desc = 'ZK notes list with tag' })
+vim.keymap.set('n', '<leader>kl', '<cmd>ZkLinks<CR>', { desc = 'List of outgoing links' })
+vim.keymap.set('n', '<leader>kb', '<cmd>ZkBacklinks<CR>', { desc = 'List of backlinks' })
 vim.keymap.set('n', '<leader>kg', '<cmd>ZkGrep<CR>', { desc = 'Live grep in ZK directory' })
 
 -- Moving lines up and down
@@ -240,7 +242,10 @@ vim.keymap.set('n', '§', ':m .-2<CR>==', { silent = true })
 vim.keymap.set('n', '¶', ':m .+1<CR>==', { silent = true })
 
 -- Spell check keybindings
-vim.keymap.set('n', '<leader>c', '[s1z=', { desc = 'Corregir anterior con sugerencia 1' })
+vim.keymap.set('n', '<leader>ch', '[sz=', { desc = 'Corregir anterior' })
+vim.keymap.set('n', '<leader>cl', ']sz=', { desc = 'Corregir siguiente' })
+vim.keymap.set('n', '<leader>cH', '[szgA', { desc = 'Aprender anterior' })
+vim.keymap.set('n', '<leader>cL', ']szg', { desc = 'Aprender siguiente' })
 
 -- [[MY commands]]
 -- Open init.lua with just one command
@@ -300,6 +305,15 @@ vim.api.nvim_create_autocmd('FileType', {
     vim.opt_local.spelllang = { 'es', 'en' }
     --    vim.opt_local.dictionary:append vim.fn.
     --    vim.opt_local.complete = '.,w,b,k,kspell'
+  end,
+})
+
+vim.api.nvim_create_autocmd('ColorScheme', {
+  callback = function()
+    vim.api.nvim_set_hl(0, '@markup.strong', {
+      fg = '#f3925d',
+      bold = true,
+    })
   end,
 })
 
@@ -432,6 +446,7 @@ require('lazy').setup({
         { '<leader>t', group = '[T]oggle' },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
         { '<leader>k', group = 'Z[K]', icon = { icon = '󰭷', color = 'orange' } },
+        { '<leader>c', group = '[C]orrect', icon = { icon = '󰓆', color = 'orange' } },
       },
     },
   },
@@ -942,7 +957,7 @@ require('lazy').setup({
       sources = {
         default = { 'lsp', 'path', 'snippets', 'lazydev' },
         per_filetype = {
-          markdown = { 'lsp', 'buffer', 'dictionary' },
+          markdown = { 'lsp' },
         },
         providers = {
           lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
