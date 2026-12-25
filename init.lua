@@ -217,23 +217,28 @@ vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower win
 vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
 
 -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
--- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
--- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
--- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
--- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
+vim.keymap.set('n', '<C-S-h>', '<C-w>H', { desc = 'Move window to the left' })
+vim.keymap.set('n', '<C-S-l>', '<C-w>L', { desc = 'Move window to the right' })
+vim.keymap.set('n', '<C-S-j>', '<C-w>J', { desc = 'Move window to the lower' })
+vim.keymap.set('n', '<C-S-k>', '<C-w>K', { desc = 'Move window to the upper' })
 
 -- [[MY Keybindings]]
 -- Scrolling on visual lines instead of logial ones
 vim.keymap.set({ 'n', 'v' }, 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true })
 vim.keymap.set({ 'n', 'v' }, 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true })
+vim.keymap.set({ 'n', 'x' }, 'º', ':', { desc = 'Enter command mode with PgUp' })
 
 -- This next is to follow links at point in markdown files, where ZK is an LSP
 vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { desc = 'Go to definition' })
 
+-- Jump to next markdown link (starting with "[[") and follow it
+vim.keymap.set('n', ']k', '/[[<CR>gd', { desc = 'Open next link' })
+
 -- Keybindings for ZK
-vim.keymap.set('n', '<leader>kn', '<cmd>ZkNotes { sort = { "modified-" }}<CR>', { desc = 'ZK notes list' })
+vim.keymap.set('n', '<leader>kn', '<cmd>ZkNotes { sort = { "modified" }, }<CR>', { desc = 'ZK notes list' })
+vim.keymap.set('n', '<leader>kr', '<cmd>ZkNotes  { sort = { "modified" }, modifiedAfter = "2 weeks ago", }<CR>', { desc = 'ZK recent notes list' })
 vim.keymap.set('n', '<leader>kt', '<cmd>ZkTags<CR>', { desc = 'ZK notes list with tag' })
-vim.keymap.set('n', '<leader>kl', '<cmd>ZkLinks<CR>', { desc = 'List of outgoing links' })
+vim.keymap.set('n', '<leader>kf', '<cmd>ZkLinks<CR>', { desc = 'List of outgoing links' })
 vim.keymap.set('n', '<leader>kb', '<cmd>ZkBacklinks<CR>', { desc = 'List of backlinks' })
 vim.keymap.set('n', '<leader>kg', '<cmd>ZkGrep<CR>', { desc = 'Live grep in ZK directory' })
 
@@ -242,15 +247,15 @@ vim.keymap.set('n', '§', ':m .-2<CR>==', { silent = true })
 vim.keymap.set('n', '¶', ':m .+1<CR>==', { silent = true })
 
 -- Spell check keybindings
-vim.keymap.set('n', '<leader>ch', '[sz=', { desc = 'Corregir anterior' })
-vim.keymap.set('n', '<leader>cl', ']sz=', { desc = 'Corregir siguiente' })
-vim.keymap.set('n', '<leader>cH', '[szgA', { desc = 'Aprender anterior' })
-vim.keymap.set('n', '<leader>cL', ']szg', { desc = 'Aprender siguiente' })
+vim.keymap.set('n', '<leader>ch', '[sz=A<Esc>', { desc = 'Corregir anterior' })
+vim.keymap.set('n', '<leader>cl', ']sz=A<Esc>', { desc = 'Corregir siguiente' })
+vim.keymap.set('n', '<leader>cH', '[szg<Esc>', { desc = 'Aprender anterior' })
+vim.keymap.set('n', '<leader>cL', ']szg<Esc>', { desc = 'Aprender siguiente' })
 
 -- [[MY commands]]
 -- Open init.lua with just one command
 vim.api.nvim_create_user_command('Config', function()
-  vim.cmd('vsplit ' .. vim.fn.stdpath 'config' .. '/init.lua')
+  vim.cmd('ed' .. vim.fn.stdpath 'config' .. '/init.lua')
 end, {})
 
 vim.api.nvim_create_user_command('ZkGrep', function()
@@ -258,6 +263,47 @@ vim.api.nvim_create_user_command('ZkGrep', function()
     cwd = vim.fn.expand '~/Documents/Pk',
   }
 end, {})
+
+-- Rename a markdown file and title together
+-- Get ID for current note
+local function zk_get_id()
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  if lines[1] ~= '---' then
+    return vim.notify 'No header'
+  end
+  for i = 2, #lines do
+    if lines[i] == '---' then
+      break
+    end
+    local id = lines[i]:match '^id:%s*(%d+)'
+    if id then
+      print(id)
+      return id
+    end
+  end
+end
+
+-- Rename a markdown file and title together
+-- Get title for current note
+local function zk_get_title()
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  if lines[1] ~= '---' then
+    return vim.notify 'No header'
+  end
+  for i = 2, #lines do
+    if lines[i] == '---' then
+      break
+    end
+    local title = lines[i]:match '^title:%s*(.+)$'
+    if title then
+      print(title)
+      return title
+    end
+  end
+end
+
+vim.api.nvim_create_user_command('ZkGetCurrentID', zk_get_id, {})
+vim.api.nvim_create_user_command('ZkGetCurrentTitle', zk_get_title, {})
 
 vim.api.nvim_create_user_command('DebugNodeTree', function()
   if require('utils.markdown').is_in_yaml_header() then
@@ -310,9 +356,13 @@ vim.api.nvim_create_autocmd('FileType', {
 
 vim.api.nvim_create_autocmd('ColorScheme', {
   callback = function()
-    vim.api.nvim_set_hl(0, '@markup.strong', {
+    vim.api.nvim_set_hl(0, '@markup.strong.markdown_inline', {
       fg = '#f3925d',
       bold = true,
+    })
+    vim.api.nvim_set_hl(0, '@markup.italic.markdown_inline', {
+      fg = '#fbcc6e',
+      italic = true,
     })
   end,
 })
@@ -1110,6 +1160,7 @@ require('lazy').setup({
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
     build = ':TSUpdate',
+    branc = 'main',
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
     config = function()
       -- Inicialización básica del nuevo plugin

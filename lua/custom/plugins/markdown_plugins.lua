@@ -41,8 +41,8 @@ return {
       error = { raw = '[!ERROR]', rendered = '󱐌 Error', highlight = 'RenderMarkdownError', category = 'obsidian' },
       bug = { raw = '[!BUG]', rendered = '󰨰 Bug', highlight = 'RenderMarkdownError', category = 'obsidian' },
       example = { raw = '[!EXAMPLE]', rendered = '󰉹 Example', highlight = 'RenderMarkdownHint', category = 'obsidian' },
-      quote = { raw = '[!QUOTE]', rendered = '󱆨 Quote', highlight = 'RenderMarkdownQuote', category = 'obsidian' },
-      cite = { raw = '[!CITE]', rendered = '󱆨 Cite', highlight = 'RenderMarkdownQuote', category = 'obsidian' },
+      quote = { raw = '[!QUOTE]', rendered = '󱆨 Frase', highlight = 'RenderMarkdownQuote', category = 'obsidian' },
+      cite = { raw = '[!CITE]', rendered = '󱆨 Cita', highlight = 'RenderMarkdownQuote', category = 'obsidian' },
     },
   },
   indent = {
